@@ -1,0 +1,9 @@
+pandas
+numpy
+pyarrow
+matplotlib
+seaborn
+scipy
+scikit-learn
+scikit-surprise
+pyyaml

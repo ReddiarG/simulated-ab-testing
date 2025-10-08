@@ -1,0 +1,3 @@
+Temporal cutoff: 2000-12-02 11:17:48
+Train ratings: 796125 | Users: 5383 | Items: 3041
+Test ratings: 103127 | Users: 1133 | Items: 3032
