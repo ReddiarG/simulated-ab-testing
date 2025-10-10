@@ -5,7 +5,8 @@ import pandas as pd
 DEFAULTS = {
     "train_path": "data/processed/train.parquet",
     "bayesian_avg_path": "data/recommenders/popularity/bayesian_avg.parquet",
-    "top_n": 10
+    "top_n": 10,
+    "top_n_items_path": "data/recommenders/popularity/top_n_items.parquet"
 }
 
 def read_train_ratings(path: str) -> pd.DataFrame:
@@ -47,6 +48,7 @@ def popularity_recommender(top_n: int = DEFAULTS["top_n"]) -> pd.DataFrame:
     bayesian_avg.to_parquet(DEFAULTS["bayesian_avg_path"])
 
     top_n_items = bayesian_avg.sort_values(by="bayesian_average_rating", ascending=False).head(top_n)
+    top_n_items.to_parquet(DEFAULTS["top_n_items_path"])
     print(f"Top {top_n} items: \n", top_n_items.head())
     return top_n_items
 
