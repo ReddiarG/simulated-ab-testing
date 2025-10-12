@@ -1,13 +1,15 @@
 # SVD recommender
+import os
 import pandas as pd
 from surprise import SVD, Reader, Dataset
 
-from src.utils import read_parquet_df
+from utils import read_parquet_df, save_parquet_df
 from experiments.configs.settings import DEFAULTS
 
 class SVDRecommender:
     def __init__(self, params: dict = DEFAULTS):
         self.params = params
+        os.makedirs(self.params["svd_output_dir"], exist_ok=True)
 
     def train_svd(self, train_df: pd.DataFrame):
         """
@@ -35,7 +37,6 @@ class SVDRecommender:
             [(p.uid, p.iid, p.est) for p in recommendations],
             columns = ["user_id", "item_id", "est_rating"]
         )
-
         top_n_recommendations_df = (
             recommendations_df
             .sort_values(["user_id", "est_rating"], ascending=[True, False])
@@ -49,12 +50,11 @@ class SVDRecommender:
         SVD recommender.
         """
         train_df = read_parquet_df(self.params["train_path"])
-        
         svd, trainset = self.train_svd(train_df)
-        svd_recommendations_df = self.get_top_n_recommendations(svd, trainset)
-        svd_recommendations_df.to_parquet(self.params["svd_recommendations_path"])
+        svd_top_n_df = self.get_top_n_recommendations(svd, trainset)
+        save_parquet_df(svd_top_n_df, os.path.join(self.params["svd_output_dir"], "top_n_items.parquet"))
 
-        return svd_recommendations_df
+        return svd_top_n_df
 
 if __name__ == "__main__":
     svd_recommender = SVDRecommender()
