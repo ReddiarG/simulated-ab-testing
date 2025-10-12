@@ -1,14 +1,15 @@
-# Create experimental groups
-
+# Simulate AB test run
+import os
 import pandas as pd
 import numpy as np
 
-from src.utils import read_parquet_df
+from utils import read_parquet_df, save_parquet_df
 from experiments.configs.settings import DEFAULTS
 
 class RunAB:
     def __init__(self, params: dict = DEFAULTS):
         self.params = params
+        os.makedirs(self.params["log_dir"], exist_ok=True)
 
     def assign_arms(self, test_users: pd.DataFrame) -> pd.DataFrame:
         """
@@ -23,7 +24,7 @@ class RunAB:
         """
         Get recommendations for each user based on the popularity arm.
         """
-        top_n_items = pd.read_parquet_df(self.params["popularity_top_n_path"])
+        top_n_items = read_parquet_df(os.path.join(self.params["popularity_output_dir"], "top_n_items.parquet"))
         top_n_items = top_n_items[["item_id", "bayesian_avg_rating"]]
         top_n_items["tie_break"] = np.random.rand(len(top_n_items))
         top_n_items.sort_values(["bayesian_avg_rating", "tie_break"], ascending=[False, True], inplace=True)
@@ -36,7 +37,7 @@ class RunAB:
         """
         Get recommendations for each user based on the SVD arm.
         """
-        top_n_items = pd.read_parquet_df(self.params["svd_top_n_path"])
+        top_n_items = read_parquet_df(os.path.join(self.params["svd_output_dir"], "top_n_items.parquet"))
         top_n_items["tie_break"] = np.random.rand(len(top_n_items))
         recommendations = pd.merge(users_df, top_n_items, how="left", on=["user_id"])
         recommendations.sort_values(["user_id", "est_rating", "tie_break"], ascending=[True, False, True], inplace=True)
@@ -65,8 +66,8 @@ class RunAB:
         assignments = self.assign_arms(unique_test_users)
         recommendations_A, recommendations_B = self.get_recommendations(assignments)
 
-        recommendations_A.to_parquet(self.params["popularity_recommendations_path"], index=False)
-        recommendations_B.to_parquet(self.params["svd_recommendations_path"], index=False)
+        save_parquet_df(recommendations_A, os.path.join(self.params["log_dir"], "recommendations_A.parquet"))
+        save_parquet_df(recommendations_B, os.path.join(self.params["log_dir"], "recommendations_B.parquet"))
 
 if __name__ == "__main__":
     run_ab = RunAB()

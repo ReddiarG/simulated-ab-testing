@@ -9,6 +9,7 @@ DEFAULTS = {
     "A": "popularity",
     "B": "svd"
   },
+  "log_dir": "experiments/logs/",
 
   # Popularity
   "top_n": 10,
