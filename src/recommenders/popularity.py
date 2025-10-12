@@ -2,7 +2,9 @@
 import os
 import pandas as pd
 
-from utils import read_parquet_df, save_parquet_df
+from src.utils import read_parquet_df, save_parquet_df
+from src.paths import PROJECT_ROOT
+
 from experiments.configs.settings import DEFAULTS
 
 class PopularityRecommender:

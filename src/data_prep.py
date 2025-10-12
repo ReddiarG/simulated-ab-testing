@@ -2,19 +2,21 @@ import os
 import pandas as pd
 import numpy as np
 
+from paths import RAW_DATA_DIR, PROCESSED_DATA_DIR
+
 DEFAULTS = {
     "min_user_ratings": 20,
     "min_item_ratings": 20,
     "train_frac": 0.8,
-    "raw_dir": "data/raw/ml-1m",
-    "out_dir": "data/processed/"
+    "raw_dir": RAW_DATA_DIR / "ml-1m",
+    "out_dir": PROCESSED_DATA_DIR
 }
 
 def load_ratings_ml1m(raw_dir: str) -> pd.DataFrame:
     """
     Load the MovieLens 1M dataset.
     """
-    ratings_path = os.path.join(raw_dir, "ratings.dat")
+    ratings_path = raw_dir / "ratings.dat"
 
     # Format: UserID::MovieID::Rating::Timestamp
     ratings = pd.read_csv(ratings_path, sep="::", engine="python", names=["user_id", "item_id", "rating", "timestamp"])
