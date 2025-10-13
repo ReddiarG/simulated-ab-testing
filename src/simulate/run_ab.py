@@ -21,17 +21,34 @@ class RunAB:
             "arm": np.random.choice(list(self.params["arm_mapping"].keys()), size=len(test_users), p=[0.5, 0.5])
         })
 
+    def recommend_popular_items(self, user_id, rated_items_df: pd.DataFrame, bayesian_avg: pd.DataFrame):
+        """
+        For each user, recommend the top N popular items that they have not rated.
+        """ 
+        user_rated_items = rated_items_df[rated_items_df["user_id"] == user_id]["item_id"].unique()
+        popular_items = bayesian_avg[~bayesian_avg["item_id"].isin(user_rated_items)].sort_values(by="rank").head(self.params["top_n"]).to_dict(orient="list")
+        return popular_items
+
     def get_recommendations_popularity(self, users_df: pd.DataFrame) -> pd.DataFrame:
         """
         Get recommendations for each user based on the popularity arm.
         """
-        top_n_items = read_parquet_df(os.path.join(self.params["popularity_output_dir"], "top_n_items.parquet"))
-        top_n_items = top_n_items[["item_id", "bayesian_avg_rating"]]
-        top_n_items["tie_break"] = np.random.rand(len(top_n_items))
-        top_n_items.sort_values(["bayesian_avg_rating", "tie_break"], ascending=[False, True], inplace=True)
-        top_n_items["rank"] = range(1, len(top_n_items) + 1)
-        recommendations = pd.merge(users_df, top_n_items[["item_id", "rank"]], how="cross")
-        return recommendations[["user_id", "arm", "item_id", "rank"]]
+        rated_items_df = read_parquet_df(self.params["train_path"])
+        bayesian_avg = read_parquet_df(os.path.join(self.params["popularity_output_dir"], "bayesian_avg.parquet"))
+        bayesian_avg["tie_break"] = np.random.rand(len(bayesian_avg))
+        bayesian_avg.sort_values(["bayesian_avg_rating", "tie_break"], ascending=[False, True], inplace=True)
+        bayesian_avg["rank"] = range(1, len(bayesian_avg) + 1)
+        bayesian_avg = bayesian_avg[["item_id", "rank"]]
+        
+        recommendations = []
+        for user_id in users_df["user_id"]:
+            user_recommendations = self.recommend_popular_items(user_id, rated_items_df, bayesian_avg)
+            items = user_recommendations["item_id"]
+            ranks = user_recommendations["rank"]
+            for item, rank in zip(items, ranks):
+                recommendations.append([user_id, "A", item, rank])
+
+        return pd.DataFrame(recommendations, columns=["user_id", "arm", "item_id", "rank"])
         
     def get_recommendations_svd(self, users_df: pd.DataFrame) -> pd.DataFrame:
 

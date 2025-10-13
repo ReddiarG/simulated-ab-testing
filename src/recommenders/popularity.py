@@ -24,9 +24,9 @@ class PopularityRecommender:
         item_stats["bayesian_avg_rating"] = (item_stats["item_mean_rating"] * item_stats["item_counts"] + m * c) / (item_stats["item_counts"] + c)
         return item_stats
 
-    def get_top_n_recommendations(self, bayesian_avg: pd.DataFrame) -> pd.DataFrame:
+    def get_global_top_n_recommendations(self, bayesian_avg: pd.DataFrame) -> pd.DataFrame:
         """
-        Get the globaltop N recommendations.
+        Get the global top N recommendations.
         """
         return (
             bayesian_avg
@@ -43,10 +43,10 @@ class PopularityRecommender:
         bayesian_avg = self.compute_bayesian_average_rating(train_df)
         save_parquet_df(bayesian_avg, os.path.join(self.params["popularity_output_dir"], "bayesian_avg.parquet"))
 
-        popularity_top_n_df = self.get_top_n_recommendations(bayesian_avg)
-        save_parquet_df(popularity_top_n_df, os.path.join(self.params["popularity_output_dir"], "top_n_items.parquet"))
+        global_top_n_df = self.get_global_top_n_recommendations(bayesian_avg)
+        save_parquet_df(global_top_n_df, os.path.join(self.params["popularity_output_dir"], "global_top_n_items.parquet"))
         
-        return popularity_top_n_df
+        return global_top_n_df
 
 if __name__ == "__main__":
     popularity_recommender = PopularityRecommender()

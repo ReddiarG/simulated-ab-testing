@@ -20,4 +20,7 @@ DEFAULTS = {
   "reg_all": 0.02,
   "lr_all": 0.005,
   "svd_output_dir": "experiments/outputs/svd/",
+
+  # Clicks
+  "clicks_output_dir": "experiments/outputs/clicks/",
 }
